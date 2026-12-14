@@ -4,7 +4,7 @@ import { BinarySearchStrategy } from '../algorithms/BinarySearchStrategy.js'
 import { SearchContext } from '../algorithms/SearchContext.js'
 import { sampleRecords } from '../utils/randomGenerator.js'
 
-export const BENCHMARK_SIZES = [100, 250, 400, 550, 700, 850, 1000, 8807]
+export const BENCHMARK_SIZES = [100, 250, 400, 550, 700, 850, 1000]
 export const BENCHMARK_SEED = 8807
 
 const WARMUP_RUNS = 3

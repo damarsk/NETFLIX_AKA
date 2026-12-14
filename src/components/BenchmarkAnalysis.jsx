@@ -19,29 +19,16 @@ const SCENARIOS = [
 ]
 
 function buildBreakEven(results) {
-  let fullPoint = null
+  const length = results.points.average.length
 
-  for (let index = 0; index < results.points.average.length; index += 1) {
-    const point = results.points.average[index]
-    if (point.size === 8807) {
-      fullPoint = point
-    }
-  }
-
-  if (!fullPoint) {
-    const length = results.points.average.length
-    if (length > 0) {
-      fullPoint = results.points.average[length - 1]
-    }
-  }
-
-  if (!fullPoint) {
+  if (length === 0) {
     return null
   }
 
-  const sortingTime = fullPoint.preprocess.time
-  const linearTime = fullPoint.linear.time
-  const binaryTime = fullPoint.binary.time
+  const largestPoint = results.points.average[length - 1]
+  const sortingTime = largestPoint.preprocess.time
+  const linearTime = largestPoint.linear.time
+  const binaryTime = largestPoint.binary.time
   const difference = linearTime - binaryTime
   let searches = null
 
@@ -51,13 +38,13 @@ function buildBreakEven(results) {
 
   return {
     sortingTime,
-    sortingComparisons: fullPoint.preprocess.comparisons,
-    sortingSwaps: fullPoint.preprocess.swaps,
+    sortingComparisons: largestPoint.preprocess.comparisons,
+    sortingSwaps: largestPoint.preprocess.swaps,
     linearTime,
     binaryTime,
     difference,
     searches,
-    size: fullPoint.size,
+    size: largestPoint.size,
   }
 }
 

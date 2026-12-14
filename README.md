@@ -46,7 +46,7 @@ copy without sorting again on each lookup. The UI stays responsive while preproc
 
 ## Benchmark
 
-The benchmark worker measures dataset sizes `100, 250, 400, 550, 700, 850, 1000, 8807`. Smaller
+The benchmark worker measures dataset sizes `100, 250, 400, 550, 700, 850, 1000`. Smaller
 sizes are deterministic seeded samples drawn from the full dataset. For every size, it samples once,
 runs Bubble Sort on a copy, then measures both search strategies with warm-up runs, adaptive
 batching, and repeated timings. Best, average, and worst cases use the same subset for each size.

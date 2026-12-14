@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { BinarySearchStrategy } from '../algorithms/BinarySearchStrategy.js'
 import { LinearSearchStrategy } from '../algorithms/LinearSearchStrategy.js'
 import { SearchContext } from '../algorithms/SearchContext.js'
@@ -6,16 +6,14 @@ import SearchResult from './SearchResult.jsx'
 import { CloseIcon, SearchIcon } from './Icons.jsx'
 
 const SAMPLE_QUERIES = ['Stranger Things', 'Inception', 'Squid Game']
-const INITIAL_QUERY = 'Stranger Things'
 
 export default function SearchSection({ records, sortedRecords, isReady }) {
-  const [query, setQuery] = useState(INITIAL_QUERY)
+  const [query, setQuery] = useState('')
   const [algorithm, setAlgorithm] = useState('binary')
   const [result, setResult] = useState(null)
   const [comparison, setComparison] = useState(null)
   const [validation, setValidation] = useState('')
   const inputRef = useRef(null)
-  const initializedRef = useRef(false)
 
   const linearContext = useMemo(() => new SearchContext(new LinearSearchStrategy()), [])
   const binaryContext = useMemo(() => new SearchContext(new BinarySearchStrategy()), [])
@@ -49,13 +47,6 @@ export default function SearchSection({ records, sortedRecords, isReady }) {
     },
     [binaryContext, isReady, linearContext, records, sortedRecords],
   )
-
-  useEffect(() => {
-    if (isReady && !initializedRef.current) {
-      initializedRef.current = true
-      runSearch(INITIAL_QUERY, 'binary')
-    }
-  }, [isReady, runSearch])
 
   const handleSubmit = (event) => {
     event.preventDefault()
