@@ -10,10 +10,20 @@ export function formatMilliseconds(value) {
   if (!Number.isFinite(numeric)) {
     return '0.000 ms'
   }
-  if (numeric < 0.001) {
-    return '<0.001 ms'
+  const magnitude = Math.abs(numeric)
+  let decimals = 3
+  if (magnitude > 0 && magnitude < 0.1) {
+    decimals = Math.min(6, Math.ceil(-Math.log10(magnitude)) + 2)
   }
-  return `${numeric.toFixed(3)} ms`
+  let text = numeric.toFixed(decimals)
+  if (text.includes('.')) {
+    text = text.replace(/0+$/, '')
+    const fractionLength = text.length - text.indexOf('.') - 1
+    if (fractionLength < 3) {
+      text += '0'.repeat(3 - fractionLength)
+    }
+  }
+  return `${text} ms`
 }
 
 export function formatAxisTime(value, decimals = 3) {
