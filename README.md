@@ -50,7 +50,8 @@ subset for each size. Timings use `performance.now()` and cover only algorithm e
 normalization, CSV loading, parsing, and rendering are outside the timed region.
 
 Charts are rendered with inline SVG. Hovering a chart shows the actual search timings and comparison
-counts for both algorithms.
+counts for both algorithms, and a compact table beneath each chart lists the measured Linear and
+Binary timings for every dataset size.
 
 ## Structure
 

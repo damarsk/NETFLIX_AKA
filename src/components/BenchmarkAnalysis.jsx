@@ -2,19 +2,20 @@ import { useEffect, useState } from 'react'
 import { BENCHMARK_SIZES } from '../services/benchmarkService.js'
 import { formatInteger } from '../utils/formatters.js'
 import BenchmarkChart from './BenchmarkChart.jsx'
+import BenchmarkTable from './BenchmarkTable.jsx'
 
 const SCENARIOS = [
   {
     key: 'best',
-    title: 'Kasus Terbaik: Waktu Eksekusi terhadap Ukuran Dataset',
+    title: 'Best Case',
   },
   {
     key: 'average',
-    title: 'Kasus Rata-rata: Waktu Eksekusi terhadap Ukuran Dataset',
+    title: 'Average Case',
   },
   {
     key: 'worst',
-    title: 'Kasus Terburuk: Waktu Eksekusi terhadap Ukuran Dataset',
+    title: 'Worst Case',
   },
 ]
 
@@ -93,11 +94,8 @@ export default function BenchmarkAnalysis({ records }) {
       <div className="benchmark-head">
         <div>
           <h2 id="benchmark-heading" className="section-title">
-            Analisis Tolok Ukur
+            Benchmark Pencarian Linear dan Biner
           </h2>
-          <p className="section-subtitle">
-            Waktu eksekusi empiris (ms) dan jumlah perbandingan pada ukuran dataset yang meningkat.
-          </p>
         </div>
 
         <div className="benchmark-filters">
@@ -200,6 +198,7 @@ export default function BenchmarkAnalysis({ records }) {
                   </div>
                 </div>
                 <BenchmarkChart points={points} title={item.title} />
+                <BenchmarkTable points={points} />
               </article>
             )
           })

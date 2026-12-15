@@ -110,9 +110,6 @@ export default function SearchSection({ records, isReady }) {
           <h2 id="search-heading" className="search-title">
             Cari Katalog Netflix
           </h2>
-          <p className="search-subtitle">
-            Jalankan pencarian judul langsung dan ukur jumlah perbandingan serta waktu eksekusi.
-          </p>
         </div>
         <div className="sample-queries">
           <span>Contoh pencarian:</span>

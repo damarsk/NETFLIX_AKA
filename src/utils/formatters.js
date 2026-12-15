@@ -5,25 +5,27 @@ export function formatInteger(value) {
   return Math.round(Number(value)).toLocaleString('en-US')
 }
 
-export function formatMilliseconds(value) {
+const MINIMUM_DECIMALS = 6
+const MAXIMUM_DECIMALS = 9
+
+export function formatMillisecondsValue(value) {
   const numeric = Number(value)
   if (!Number.isFinite(numeric)) {
-    return '0.000 ms'
+    return '0.000000'
   }
-  const magnitude = Math.abs(numeric)
-  let decimals = 3
-  if (magnitude > 0 && magnitude < 0.1) {
-    decimals = Math.min(9, Math.ceil(-Math.log10(magnitude)) + 2)
-  }
-  let text = numeric.toFixed(decimals)
+  let text = numeric.toFixed(MAXIMUM_DECIMALS)
   if (text.includes('.')) {
     text = text.replace(/0+$/, '')
     const fractionLength = text.length - text.indexOf('.') - 1
-    if (fractionLength < 3) {
-      text += '0'.repeat(3 - fractionLength)
+    if (fractionLength < MINIMUM_DECIMALS) {
+      text += '0'.repeat(MINIMUM_DECIMALS - fractionLength)
     }
   }
-  return `${text} ms`
+  return text
+}
+
+export function formatMilliseconds(value) {
+  return `${formatMillisecondsValue(value)} ms`
 }
 
 export function formatAxisTime(value, decimals = 3) {
