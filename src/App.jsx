@@ -4,18 +4,14 @@ import BenchmarkAnalysis from './components/BenchmarkAnalysis.jsx'
 import DatasetOverview from './components/DatasetOverview.jsx'
 import SearchSection from './components/SearchSection.jsx'
 
-function LoadingPanel({ status }) {
+function LoadingPanel() {
   return (
     <div className="app-state" role="status" aria-live="polite">
       <span className="spinner" />
       <div>
-        <p className="app-state-title">
-          {status === 'loading' ? 'Memuat dataset Netflix…' : 'Menyiapkan indeks pencarian…'}
-        </p>
+        <p className="app-state-title">Memuat dataset Netflix…</p>
         <p className="app-state-text">
-          {status === 'loading'
-            ? 'Mengambil dan mengurai public/data/netflix_titles.csv di peramban.'
-            : 'Bubble Sort mengurutkan salinan dataset di proses latar belakang. Data asli tidak diubah.'}
+          Mengambil dan mengurai public/data/netflix_titles.csv di peramban.
         </p>
       </div>
     </div>
@@ -37,9 +33,8 @@ function ErrorPanel({ message, onRetry }) {
 }
 
 export default function App() {
-  const { status, records, sortedRecords, stats, sortMetrics, error, reload } = useNetflixDataset()
+  const { status, records, stats, error, reload } = useNetflixDataset()
   const isReady = status === 'ready'
-  const isLoading = status === 'loading' || status === 'sorting'
 
   return (
     <main className="app-shell">
@@ -54,19 +49,15 @@ export default function App() {
         </div>
       </header>
 
-      <DatasetOverview
-        stats={stats}
-        isLoading={status === 'loading'}
-        sortMetrics={sortMetrics}
-      />
+      <DatasetOverview stats={stats} isLoading={status === 'loading'} />
 
-      {isLoading ? <LoadingPanel status={status} /> : null}
+      {status === 'loading' ? <LoadingPanel /> : null}
 
       {status === 'error' ? <ErrorPanel message={error} onRetry={reload} /> : null}
 
       {isReady ? (
         <>
-          <SearchSection records={records} sortedRecords={sortedRecords} isReady={isReady} />
+          <SearchSection records={records} isReady={isReady} />
           <AlgorithmPerformance />
           <BenchmarkAnalysis records={records} />
         </>

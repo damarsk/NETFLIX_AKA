@@ -297,10 +297,6 @@ export default function BenchmarkChart({ points, title }) {
               <em>{formatInteger(hoveredPoint.binary.comparisons)} perbandingan</em>
             </span>
           </div>
-          <p className="chart-tooltip-foot">
-            Bubble Sort: {formatMilliseconds(hoveredPoint.preprocess.time)} ·{' '}
-            {formatInteger(hoveredPoint.preprocess.comparisons)} perbandingan
-          </p>
         </div>
       ) : null}
     </div>

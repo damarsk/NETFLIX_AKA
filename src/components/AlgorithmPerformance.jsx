@@ -25,7 +25,7 @@ const ALGORITHMS = [
       { label: 'Kompleksitas Ruang', value: 'O(log n)' },
     ],
     description:
-      'Membagi interval pencarian menjadi dua pada setiap panggilan rekursif. Bubble Sort mengurutkan dataset terlebih dahulu. Rekursi memakai ruang stack O(log n).',
+      'Membagi interval pencarian menjadi dua pada setiap panggilan rekursif. Data CSV sudah terurut berdasarkan judul sehingga tidak perlu pengurutan tambahan. Rekursi memakai ruang stack O(log n).',
   },
 ]
 

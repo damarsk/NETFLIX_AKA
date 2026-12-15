@@ -1,51 +1,44 @@
-import { normalizeTitle } from '../utils/normalizeTitle.js'
-
 export class BinarySearchStrategy {
   constructor() {
     this.name = 'Pencarian Biner (Rekursif)'
   }
 
-  search(data, query) {
-    const normalizedQuery = normalizeTitle(query)
-    const start = performance.now()
+  searchNormalized(data, query) {
     let comparisons = 0
 
-    const searchRange = (low, high) => {
+    const binarySearch = (low, high) => {
       if (low > high) {
         return -1
       }
 
-      const middle = low + Math.floor((high - low) / 2)
-      const middleTitle = data[middle].normalizedTitle
+      const mid = low + Math.floor((high - low) / 2)
+      const midTitle = data[mid].normalizedTitle
+
       comparisons += 1
 
-      if (middleTitle < normalizedQuery) {
-        return searchRange(middle + 1, high)
-      }
-
-      if (middleTitle > normalizedQuery) {
-        return searchRange(low, middle - 1)
-      }
-
-      if (middle > low) {
-        comparisons += 1
-        if (data[middle - 1].normalizedTitle === normalizedQuery) {
-          return searchRange(low, middle - 1)
+      if (midTitle === query) {
+        if (mid > low) {
+          comparisons += 1
+          if (data[mid - 1].normalizedTitle === query) {
+            return binarySearch(low, mid - 1)
+          }
         }
+        return mid
       }
 
-      return middle
+      if (midTitle < query) {
+        return binarySearch(mid + 1, high)
+      }
+
+      return binarySearch(low, mid - 1)
     }
 
-    const foundIndex = searchRange(0, data.length - 1)
-    const record = foundIndex >= 0 ? data[foundIndex] : null
+    const found = binarySearch(0, data.length - 1)
 
     return {
-      record,
-      found: record !== null,
+      record: found === -1 ? null : data[found],
+      found: found !== -1,
       comparisons,
-      executionTime: performance.now() - start,
-      algorithm: this.name,
     }
   }
 }

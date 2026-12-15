@@ -13,7 +13,7 @@ export function formatMilliseconds(value) {
   const magnitude = Math.abs(numeric)
   let decimals = 3
   if (magnitude > 0 && magnitude < 0.1) {
-    decimals = Math.min(6, Math.ceil(-Math.log10(magnitude)) + 2)
+    decimals = Math.min(9, Math.ceil(-Math.log10(magnitude)) + 2)
   }
   let text = numeric.toFixed(decimals)
   if (text.includes('.')) {

@@ -7,7 +7,7 @@ import { CloseIcon, SearchIcon } from './Icons.jsx'
 
 const SAMPLE_QUERIES = ['Stranger Things', 'Inception', 'Squid Game']
 
-export default function SearchSection({ records, sortedRecords, isReady }) {
+export default function SearchSection({ records, isReady }) {
   const [query, setQuery] = useState('')
   const [algorithm, setAlgorithm] = useState('binary')
   const [result, setResult] = useState(null)
@@ -40,12 +40,12 @@ export default function SearchSection({ records, sortedRecords, isReady }) {
       if (algorithmName === 'linear') {
         setResult(linearContext.execute(records, trimmed))
       } else {
-        setResult(binaryContext.execute(sortedRecords, trimmed))
+        setResult(binaryContext.execute(records, trimmed))
       }
 
       return true
     },
-    [binaryContext, isReady, linearContext, records, sortedRecords],
+    [binaryContext, isReady, linearContext, records],
   )
 
   const handleSubmit = (event) => {
@@ -77,7 +77,7 @@ export default function SearchSection({ records, sortedRecords, isReady }) {
     setResult(null)
 
     const linear = linearContext.execute(records, trimmed)
-    const binary = binaryContext.execute(sortedRecords, trimmed)
+    const binary = binaryContext.execute(records, trimmed)
     const agree =
       linear.found && binary.found
         ? linear.record.show_id === binary.record.show_id &&

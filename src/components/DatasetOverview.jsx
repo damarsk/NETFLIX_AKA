@@ -1,17 +1,12 @@
-import { formatInteger, formatMilliseconds } from '../utils/formatters.js'
+import { formatInteger } from '../utils/formatters.js'
 import { GridIcon, ListIcon, SortIcon } from './Icons.jsx'
 
-export default function DatasetOverview({ stats, isLoading, sortMetrics }) {
+export default function DatasetOverview({ stats, isLoading }) {
   const totalRecords = stats ? formatInteger(stats.totalRecords) : '—'
   const uniqueTitles = stats ? formatInteger(stats.uniqueTitles) : '—'
   const breakdown = stats
     ? `${formatInteger(stats.totalMovies)} film dan ${formatInteger(stats.totalTVShows)} serial TV`
     : 'Baris katalog Netflix yang terindeks'
-  const sortTitle = sortMetrics
-    ? `Waktu pra-pengurutan: ${formatMilliseconds(sortMetrics.executionTime)} · ${formatInteger(
-        sortMetrics.comparisons,
-      )} perbandingan · ${formatInteger(sortMetrics.swaps)} pertukaran`
-    : undefined
 
   return (
     <section className="stats-grid" aria-label="Ringkasan dataset">
@@ -41,15 +36,15 @@ export default function DatasetOverview({ stats, isLoading, sortMetrics }) {
         </p>
       </article>
 
-      <article className="stat-card" title={sortTitle}>
+      <article className="stat-card" title="Berkas CSV sudah terurut berdasarkan judul ternormalisasi">
         <div className="stat-top">
-          <span className="stat-label">Algoritma Pengurutan</span>
+          <span className="stat-label">Status Data</span>
           <span className="stat-icon">
             <SortIcon />
           </span>
         </div>
-        <p className="stat-value">Bubble Sort</p>
-        <p className="stat-sub">Pra-pengurutan kasus terburuk O(n²)</p>
+        <p className="stat-value">Terurut</p>
+        <p className="stat-sub">Siap untuk Pencarian Biner</p>
       </article>
     </section>
   )

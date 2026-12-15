@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BENCHMARK_SIZES } from '../services/benchmarkService.js'
-import { formatInteger, formatMilliseconds } from '../utils/formatters.js'
+import { formatInteger } from '../utils/formatters.js'
 import BenchmarkChart from './BenchmarkChart.jsx'
 
 const SCENARIOS = [
@@ -17,66 +17,6 @@ const SCENARIOS = [
     title: 'Kasus Terburuk: Waktu Eksekusi terhadap Ukuran Dataset',
   },
 ]
-
-function buildBreakEven(results) {
-  const length = results.points.average.length
-
-  if (length === 0) {
-    return null
-  }
-
-  const largestPoint = results.points.average[length - 1]
-  const sortingTime = largestPoint.preprocess.time
-  const linearTime = largestPoint.linear.time
-  const binaryTime = largestPoint.binary.time
-  const difference = linearTime - binaryTime
-  let searches = null
-
-  if (difference > 0 && sortingTime > 0) {
-    searches = sortingTime / difference
-  }
-
-  return {
-    sortingTime,
-    sortingComparisons: largestPoint.preprocess.comparisons,
-    sortingSwaps: largestPoint.preprocess.swaps,
-    linearTime,
-    binaryTime,
-    difference,
-    searches,
-    size: largestPoint.size,
-  }
-}
-
-function buildConclusion(analysis) {
-  if (!analysis) {
-    return 'Hasil pengukuran belum tersedia.'
-  }
-
-  if (analysis.difference <= 0) {
-    return `Pada ${formatInteger(
-      analysis.size,
-    )} data, Pencarian Biner tidak terukur lebih cepat daripada Pencarian Linear dalam pengukuran ini, sehingga biaya pra-pengurutan Bubble Sort tidak kembali melalui pencarian berulang. Pencarian Linear tetap menjadi pilihan dengan biaya lebih rendah.`
-  }
-
-  if (analysis.searches == null) {
-    return `Pra-pengurutan memakan waktu ${formatMilliseconds(
-      analysis.sortingTime,
-    )}, sedangkan Pencarian Biner hanya menghemat ${formatMilliseconds(
-      analysis.difference,
-    )} per pencarian. Presisi pengukuran terlalu kecil untuk memperkirakan titik impas yang andal. Pencarian Linear lebih tepat untuk jumlah pencarian yang sedikit.`
-  }
-
-  return `Pra-pengurutan ${formatInteger(
-    analysis.size,
-  )} data dengan Bubble Sort memakan waktu ${formatMilliseconds(
-    analysis.sortingTime,
-  )}; Pencarian Biner kemudian menghemat ${formatMilliseconds(
-    analysis.difference,
-  )} per pencarian rata-rata. Sekitar ${formatInteger(
-    analysis.searches,
-  )} pencarian berulang dibutuhkan untuk menutup biaya pra-pengurutan. Di bawah titik itu Pencarian Linear lebih murah; di atasnya Pencarian Biner lebih ekonomis.`
-}
 
 export default function BenchmarkAnalysis({ records }) {
   const [status, setStatus] = useState('running')
@@ -137,8 +77,6 @@ export default function BenchmarkAnalysis({ records }) {
       worker.terminate()
     }
   }, [records, attempt])
-
-  const analysis = useMemo(() => (results ? buildBreakEven(results) : null), [results])
 
   const visibleScenarios = []
 
@@ -206,7 +144,7 @@ export default function BenchmarkAnalysis({ records }) {
             <p className="benchmark-state-title">Mengumpulkan hasil pengukuran aktual…</p>
             <p className="benchmark-state-text">
               {progress
-                ? `${progress.phase === 'preprocessing' ? 'Pra-pengurutan Bubble Sort' : 'Pengukuran pencarian'} · ukuran ${formatInteger(progress.currentSize)} · ${progress.completed} dari ${progress.total} ukuran dataset selesai`
+                ? `Pengukuran pencarian · ukuran ${formatInteger(progress.currentSize)} · ${progress.completed} dari ${progress.total} ukuran dataset selesai`
                 : 'Menyiapkan sampel deterministik dan pemanasan.'}
             </p>
           </div>
@@ -266,53 +204,6 @@ export default function BenchmarkAnalysis({ records }) {
             )
           })
         : null}
-
-      {status === 'done' && analysis ? (
-        <div className="preprocess-panel">
-          <div className="preprocess-head">
-            <div>
-              <h3>Biaya Pra-pengurutan &amp; Titik Impas</h3>
-              <p>Waktu Bubble Sort dipisahkan dari waktu eksekusi pencarian.</p>
-            </div>
-            <span className="formula-pill">Q = waktu pengurutan / (Linear − Biner)</span>
-          </div>
-
-          <div className="preprocess-grid">
-            <div className="preprocess-cell">
-              <span>Waktu Bubble Sort</span>
-              <strong>{formatMilliseconds(analysis.sortingTime)}</strong>
-            </div>
-            <div className="preprocess-cell">
-              <span>Perbandingan Pengurutan</span>
-              <strong>{formatInteger(analysis.sortingComparisons)}</strong>
-            </div>
-            <div className="preprocess-cell">
-              <span>Pertukaran Pengurutan</span>
-              <strong>{formatInteger(analysis.sortingSwaps)}</strong>
-            </div>
-            <div className="preprocess-cell">
-              <span>Rata-rata Linear ({formatInteger(analysis.size)})</span>
-              <strong>{formatMilliseconds(analysis.linearTime)}</strong>
-            </div>
-            <div className="preprocess-cell">
-              <span>Rata-rata Biner ({formatInteger(analysis.size)})</span>
-              <strong>{formatMilliseconds(analysis.binaryTime)}</strong>
-            </div>
-            <div className="preprocess-cell">
-              <span>Titik Impas Q</span>
-              <strong>
-                {analysis.searches == null
-                  ? 'Tidak berlaku'
-                  : analysis.searches < 10
-                    ? `≈ ${analysis.searches.toFixed(3)} pencarian`
-                    : `≈ ${formatInteger(analysis.searches)} pencarian`}
-              </strong>
-            </div>
-          </div>
-
-          <p className="preprocess-note">{buildConclusion(analysis)}</p>
-        </div>
-      ) : null}
     </section>
   )
 }
