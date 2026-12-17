@@ -1,7 +1,7 @@
-import { LinearSearchStrategy } from '../algorithms/LinearSearchStrategy.js'
-import { BinarySearchStrategy } from '../algorithms/BinarySearchStrategy.js'
-import { SearchContext } from '../algorithms/SearchContext.js'
+import { linearSearch } from '../algorithms/linearSearch.js'
+import { binarySearch } from '../algorithms/binarySearch.js'
 import { sampleRecords } from '../utils/randomGenerator.js'
+import { cleanTitle } from '../utils/cleanTitle.js'
 
 export const BENCHMARK_SIZES = [100, 250, 400, 550, 700, 850, 1000]
 export const BENCHMARK_SEED = 8807
@@ -20,9 +20,9 @@ function averageOf(values) {
   return values.length === 0 ? 0 : total / values.length
 }
 
-function measureSearch(context, data, normalizedQuery) {
+function measureSearch(searchFunction, algorithm, data, title) {
   for (let run = 0; run < WARMUP_RUNS; run += 1) {
-    context.executeNormalized(data, normalizedQuery)
+    searchFunction(data, title)
   }
 
   let iterations = 1
@@ -32,7 +32,7 @@ function measureSearch(context, data, normalizedQuery) {
   while (true) {
     const batchStart = performance.now()
     for (let run = 0; run < iterations; run += 1) {
-      batchResult = context.executeNormalized(data, normalizedQuery)
+      batchResult = searchFunction(data, title)
     }
     batchDuration = performance.now() - batchStart
 
@@ -48,7 +48,7 @@ function measureSearch(context, data, normalizedQuery) {
   for (let run = 0; run < MEASUREMENT_REPETITIONS; run += 1) {
     const start = performance.now()
     for (let index = 0; index < iterations; index += 1) {
-      batchResult = context.executeNormalized(data, normalizedQuery)
+      batchResult = searchFunction(data, title)
     }
     samples.push((performance.now() - start) / iterations)
   }
@@ -57,7 +57,7 @@ function measureSearch(context, data, normalizedQuery) {
     time: averageOf(samples),
     comparisons: batchResult.comparisons,
     found: batchResult.found,
-    algorithm: context.getAlgorithmName(),
+    algorithm,
   }
 }
 
@@ -65,7 +65,7 @@ function buildTitleFrequency(records) {
   const frequency = new Map()
 
   for (let index = 0; index < records.length; index += 1) {
-    const title = records[index].normalizedTitle
+    const title = cleanTitle(records[index].title)
     const count = frequency.get(title)
     frequency.set(title, count == null ? 1 : count + 1)
   }
@@ -77,7 +77,7 @@ function collectUniqueIndices(records, frequency) {
   const indices = []
 
   for (let index = 0; index < records.length; index += 1) {
-    if (frequency.get(records[index].normalizedTitle) === 1) {
+    if (frequency.get(cleanTitle(records[index].title)) === 1) {
       indices.push(index)
     }
   }
@@ -90,19 +90,19 @@ function findMiddleUniqueTitle(records, frequency) {
 
   for (let offset = 0; offset < records.length; offset += 1) {
     const leftIndex = middle - offset
-    if (leftIndex >= 0 && frequency.get(records[leftIndex].normalizedTitle) === 1) {
-      return records[leftIndex].normalizedTitle
+    if (leftIndex >= 0 && frequency.get(cleanTitle(records[leftIndex].title)) === 1) {
+      return records[leftIndex].title
     }
 
     if (offset > 0) {
       const rightIndex = middle + offset
-      if (rightIndex < records.length && frequency.get(records[rightIndex].normalizedTitle) === 1) {
-        return records[rightIndex].normalizedTitle
+      if (rightIndex < records.length && frequency.get(cleanTitle(records[rightIndex].title)) === 1) {
+        return records[rightIndex].title
       }
     }
   }
 
-  return records[middle].normalizedTitle
+  return records[middle].title
 }
 
 function collectAverageTitles(records, uniqueIndices) {
@@ -116,12 +116,12 @@ function collectAverageTitles(records, uniqueIndices) {
       uniquePosition = uniqueIndices.length - 1
     }
 
-    let title = records[uniqueIndices[uniquePosition]].normalizedTitle
+    let title = records[uniqueIndices[uniquePosition]].title
     let probe = uniquePosition
 
     while (chosen.has(title) && probe + 1 < uniqueIndices.length) {
       probe += 1
-      title = records[uniqueIndices[probe]].normalizedTitle
+      title = records[uniqueIndices[probe]].title
     }
 
     chosen.add(title)
@@ -159,8 +159,8 @@ function averageMeasurements(results) {
 }
 
 export function runBenchmark(records, sizes, onProgress) {
-  const linearContext = new SearchContext(new LinearSearchStrategy())
-  const binaryContext = new SearchContext(new BinarySearchStrategy())
+  const linearAlgorithm = 'Pencarian Linear'
+  const binaryAlgorithm = 'Pencarian Biner (Rekursif)'
   const points = { best: [], average: [], worst: [] }
 
   for (let sizePosition = 0; sizePosition < sizes.length; sizePosition += 1) {
@@ -181,9 +181,10 @@ export function runBenchmark(records, sizes, onProgress) {
     const averageTitles = collectAverageTitles(subset, uniqueIndices)
     const missingQuery = createMissingQuery(frequency)
 
-    const linearBest = measureSearch(linearContext, subset, subset[0].normalizedTitle)
+    const linearBest = measureSearch(linearSearch, linearAlgorithm, subset, subset[0].title)
     const binaryBest = measureSearch(
-      binaryContext,
+      binarySearch,
+      binaryAlgorithm,
       subset,
       findMiddleUniqueTitle(subset, frequency),
     )
@@ -193,21 +194,21 @@ export function runBenchmark(records, sizes, onProgress) {
 
     for (let targetIndex = 0; targetIndex < averageTitles.length; targetIndex += 1) {
       const target = averageTitles[targetIndex]
-      linearAverageResults.push(measureSearch(linearContext, subset, target))
-      binaryAverageResults.push(measureSearch(binaryContext, subset, target))
+      linearAverageResults.push(measureSearch(linearSearch, linearAlgorithm, subset, target))
+      binaryAverageResults.push(measureSearch(binarySearch, binaryAlgorithm, subset, target))
     }
 
     const linearAverage = averageMeasurements(linearAverageResults)
     const binaryAverage = averageMeasurements(binaryAverageResults)
 
-    const linearWorst = measureSearch(linearContext, subset, missingQuery)
-    const binaryWorst = measureSearch(binaryContext, subset, missingQuery)
+    const linearWorst = measureSearch(linearSearch, linearAlgorithm, subset, missingQuery)
+    const binaryWorst = measureSearch(binarySearch, binaryAlgorithm, subset, missingQuery)
 
     points.best.push({
       size,
       linear: linearBest,
       binary: binaryBest,
-      target: subset[0].normalizedTitle,
+      target: subset[0].title,
     })
 
     points.average.push({

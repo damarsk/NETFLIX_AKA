@@ -1,5 +1,5 @@
 import { parseCsv } from './csvParser.js'
-import { normalizeTitle } from '../utils/normalizeTitle.js'
+import { cleanTitle } from '../utils/cleanTitle.js'
 
 export function buildDataset(csvText) {
   const rows = parseCsv(csvText)
@@ -27,7 +27,6 @@ export function buildDataset(csvText) {
     }
 
     record.originalIndex = records.length
-    record.normalizedTitle = normalizeTitle(record.title)
     records.push(record)
 
     if (record.type === 'Movie') {
@@ -36,8 +35,9 @@ export function buildDataset(csvText) {
       totalTVShows += 1
     }
 
-    const currentCount = titleFrequency.get(record.normalizedTitle)
-    titleFrequency.set(record.normalizedTitle, currentCount == null ? 1 : currentCount + 1)
+    const title = cleanTitle(record.title)
+    const currentCount = titleFrequency.get(title)
+    titleFrequency.set(title, currentCount == null ? 1 : currentCount + 1)
   }
 
   if (records.length === 0) {

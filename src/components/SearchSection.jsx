@@ -1,11 +1,21 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { BinarySearchStrategy } from '../algorithms/BinarySearchStrategy.js'
-import { LinearSearchStrategy } from '../algorithms/LinearSearchStrategy.js'
-import { SearchContext } from '../algorithms/SearchContext.js'
+import { useCallback, useRef, useState } from 'react'
+import { binarySearch } from '../algorithms/binarySearch.js'
+import { linearSearch } from '../algorithms/linearSearch.js'
 import SearchResult from './SearchResult.jsx'
 import { CloseIcon, SearchIcon } from './Icons.jsx'
 
 const SAMPLE_QUERIES = ['Stranger Things', 'Inception', 'Squid Game']
+
+function executeSearch(searchFunction, algorithm, records, title) {
+  const start = performance.now()
+  const result = searchFunction(records, title)
+
+  return {
+    ...result,
+    executionTime: performance.now() - start,
+    algorithm,
+  }
+}
 
 export default function SearchSection({ records, isReady }) {
   const [query, setQuery] = useState('')
@@ -14,9 +24,6 @@ export default function SearchSection({ records, isReady }) {
   const [comparison, setComparison] = useState(null)
   const [validation, setValidation] = useState('')
   const inputRef = useRef(null)
-
-  const linearContext = useMemo(() => new SearchContext(new LinearSearchStrategy()), [])
-  const binaryContext = useMemo(() => new SearchContext(new BinarySearchStrategy()), [])
 
   const runSearch = useCallback(
     (value, algorithmName) => {
@@ -38,14 +45,16 @@ export default function SearchSection({ records, isReady }) {
       setComparison(null)
 
       if (algorithmName === 'linear') {
-        setResult(linearContext.execute(records, trimmed))
+        setResult(executeSearch(linearSearch, 'Pencarian Linear', records, trimmed))
       } else {
-        setResult(binaryContext.execute(records, trimmed))
+        setResult(
+          executeSearch(binarySearch, 'Pencarian Biner (Rekursif)', records, trimmed),
+        )
       }
 
       return true
     },
-    [binaryContext, isReady, linearContext, records],
+    [isReady, records],
   )
 
   const handleSubmit = (event) => {
@@ -76,8 +85,13 @@ export default function SearchSection({ records, isReady }) {
     setValidation('')
     setResult(null)
 
-    const linear = linearContext.execute(records, trimmed)
-    const binary = binaryContext.execute(records, trimmed)
+    const linear = executeSearch(linearSearch, 'Pencarian Linear', records, trimmed)
+    const binary = executeSearch(
+      binarySearch,
+      'Pencarian Biner (Rekursif)',
+      records,
+      trimmed,
+    )
     const agree =
       linear.found && binary.found
         ? linear.record.show_id === binary.record.show_id &&
