@@ -9,7 +9,7 @@ export function linearSearch(data, title) {
     comparisons += 1
     if (cleanTitle(data[index].title) === searchTitle) {
       return {
-        record: data[index],
+        film: data[index],
         found: true,
         comparisons,
       }
@@ -19,7 +19,7 @@ export function linearSearch(data, title) {
   }
 
   return {
-    record: null,
+    film: null,
     found: false,
     comparisons,
   }

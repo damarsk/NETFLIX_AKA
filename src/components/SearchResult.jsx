@@ -42,53 +42,53 @@ function ComparisonTable({ comparison }) {
   )
 }
 
-function RecordDetails({ record }) {
+function RecordDetails({ film }) {
   return (
     <div className="record-extra">
       <div className="record-extra-grid">
-        {record.rating ? (
+        {film.rating ? (
           <div>
             <span className="metric-label">Rating</span>
-            <span className="metric-value">{record.rating}</span>
+            <span className="metric-value">{film.rating}</span>
           </div>
         ) : null}
-        {record.country ? (
+        {film.country ? (
           <div>
             <span className="metric-label">Negara</span>
-            <span className="metric-value">{record.country}</span>
+            <span className="metric-value">{film.country}</span>
           </div>
         ) : null}
-        {record.director ? (
+        {film.director ? (
           <div>
             <span className="metric-label">Sutradara</span>
-            <span className="metric-value">{record.director}</span>
+            <span className="metric-value">{film.director}</span>
           </div>
         ) : null}
-        {record.cast ? (
+        {film.cast ? (
           <div>
             <span className="metric-label">Pemeran</span>
-            <span className="metric-value">{record.cast}</span>
+            <span className="metric-value">{film.cast}</span>
           </div>
         ) : null}
-        {record.date_added ? (
+        {film.date_added ? (
           <div>
             <span className="metric-label">Tanggal Ditambahkan</span>
-            <span className="metric-value">{formatDateAdded(record.date_added)}</span>
+            <span className="metric-value">{formatDateAdded(film.date_added)}</span>
           </div>
         ) : null}
         <div>
           <span className="metric-label">ID Data</span>
-          <span className="metric-value">{record.show_id}</span>
+          <span className="metric-value">{film.show_id}</span>
         </div>
         <div>
           <span className="metric-label">Indeks Asli</span>
-          <span className="metric-value">{record.originalIndex}</span>
+          <span className="metric-value">{film.originalIndex}</span>
         </div>
       </div>
-      {record.description ? (
+      {film.description ? (
         <div className="record-description">
           <span className="metric-label">Deskripsi</span>
-          <p>{record.description}</p>
+          <p>{film.description}</p>
         </div>
       ) : null}
     </div>
@@ -99,12 +99,10 @@ export default function SearchResult({ result, comparison, query }) {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const isComparison = comparison !== null
   const primary = isComparison ? comparison.linear : result
-  const record = isComparison
-    ? comparison.linear.record || comparison.binary.record
-    : result.record
-  const found = isComparison
-    ? comparison.linear.found && comparison.binary.found
-    : result.found
+  const film = isComparison
+    ? comparison.linear.film || comparison.binary.film
+    : result.film
+  const found = Boolean(film)
 
   return (
     <article className="result-card" aria-live="polite">
@@ -114,7 +112,7 @@ export default function SearchResult({ result, comparison, query }) {
             {found ? <CheckIcon /> : null}
             {found ? 'Ditemukan' : 'Tidak Ditemukan'}
           </span>
-          {record ? <span className="type-badge">{formatRecordType(record.type)}</span> : null}
+          {film ? <span className="type-badge">{formatRecordType(film.type)}</span> : null}
           {isComparison ? (
             <span className={comparison.agree ? 'match-badge' : 'match-badge mismatch'}>
               {comparison.agree ? 'Hasil algoritma sama' : 'Hasil berbeda'}
@@ -129,8 +127,8 @@ export default function SearchResult({ result, comparison, query }) {
         </div>
       </div>
 
-      {record ? (
-        <h3 className="result-title">{record.title}</h3>
+      {film ? (
+        <h3 className="result-title">{film.title}</h3>
       ) : (
         <h3 className="result-title result-title-missing">
           Tidak ada judul yang cocok dengan “{query}”.
@@ -140,15 +138,15 @@ export default function SearchResult({ result, comparison, query }) {
       <div className="result-metrics">
         <div className="metric metric-genre">
           <span className="metric-label">Genre (listed_in)</span>
-          <span className="metric-value">{record ? record.listed_in || '—' : '—'}</span>
+          <span className="metric-value">{film ? film.listed_in || '—' : '—'}</span>
         </div>
         <div className="metric">
           <span className="metric-label">Tahun Rilis</span>
-          <span className="metric-value">{record ? record.release_year || '—' : '—'}</span>
+          <span className="metric-value">{film ? film.release_year || '—' : '—'}</span>
         </div>
         <div className="metric">
           <span className="metric-label">Durasi</span>
-          <span className="metric-value">{record ? formatDuration(record.duration) : '—'}</span>
+          <span className="metric-value">{film ? formatDuration(film.duration) : '—'}</span>
         </div>
         <div className="metric">
           <span className="metric-label">
@@ -179,7 +177,7 @@ export default function SearchResult({ result, comparison, query }) {
 
       {isComparison ? <ComparisonTable comparison={comparison} /> : null}
 
-      {record ? (
+      {film ? (
         <>
           <button
             type="button"
@@ -190,11 +188,11 @@ export default function SearchResult({ result, comparison, query }) {
             <span>{detailsOpen ? 'Sembunyikan detail data' : 'Lihat detail data'}</span>
             <ChevronIcon open={detailsOpen} />
           </button>
-          {detailsOpen ? <RecordDetails record={record} /> : null}
+          {detailsOpen ? <RecordDetails film={film} /> : null}
         </>
       ) : (
         <p className="missing-note">
-          Dataset tidak memiliki data dengan judul ternormalisasi yang sama persis dengan kueri ini.
+          Dataset tidak memiliki judul yang cocok dengan kueri ini.
         </p>
       )}
     </article>

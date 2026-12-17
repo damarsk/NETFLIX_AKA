@@ -94,8 +94,8 @@ export default function SearchSection({ records, isReady }) {
     )
     const agree =
       linear.found && binary.found
-        ? linear.record.show_id === binary.record.show_id &&
-          linear.record.originalIndex === binary.record.originalIndex
+        ? linear.film.show_id === binary.film.show_id &&
+          linear.film.originalIndex === binary.film.originalIndex
         : linear.found === binary.found
 
     setComparison({ linear, binary, agree })
