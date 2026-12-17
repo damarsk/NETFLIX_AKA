@@ -15,10 +15,6 @@ function search(list, targetTitle, left, right, comparisons) {
   const totalComparisons = comparisons + 1
 
   if (middleTitle === targetTitle) {
-    if (middle > left && cleanTitle(list[middle - 1].title) === targetTitle) {
-      return search(list, targetTitle, left, middle - 1, totalComparisons + 1)
-    }
-
     return { film: list[middle], found: true, comparisons: totalComparisons }
   }
 

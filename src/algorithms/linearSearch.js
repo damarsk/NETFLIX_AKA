@@ -1,15 +1,15 @@
 import { cleanTitle } from '../utils/cleanTitle.js'
 
-export function linearSearch(data, title) {
+export function linearSearch(list, title) {
   const searchTitle = cleanTitle(title)
   let index = 0
   let comparisons = 0
 
-  while (index < data.length) {
+  while (index < list.length) {
     comparisons += 1
-    if (cleanTitle(data[index].title) === searchTitle) {
+    if (cleanTitle(list[index].title) === searchTitle) {
       return {
-        film: data[index],
+        film: list[index],
         found: true,
         comparisons,
       }
